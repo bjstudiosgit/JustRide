@@ -1,19 +1,19 @@
-# Hosting DirectRide
+# Hosting JUST RIDE
 
 ## Vercel customer demonstration
 
-Import [bjstudiosgit/DirectRide](https://github.com/bjstudiosgit/DirectRide) from the Vercel dashboard. Keep the repository root as the project root and deploy `main`. The framework preset is **Other**. Leave build and output overrides disabled. The checked-in settings select Node 24.x and `npm run build:vercel`. This produces the static site, all regional map tiles, and one Node function serving `/api/*`.
+Import [bjstudiosgit/JustRide](https://github.com/bjstudiosgit/JustRide) from the Vercel dashboard. Keep the repository root as the project root and deploy `main`. The framework preset is **Other**. Leave build and output overrides disabled. The checked-in settings select Node 24.x and `npm run build:vercel`. This produces the static site, all regional map tiles, and one Node function serving `/api/*`.
 
 | Setting | Value |
 |---|---|
 | `DATABASE_URL` | Pooled PostgreSQL connection string for an empty, dedicated database. A Neon database connected through Vercel Storage is one option. Keep the provider's TLS parameters. |
 | `DEMO_ACCESS_KEY` | A private, randomly generated value with at least 20 characters. Share it with the customer separately from the site URL. |
 | `APP_MODE` | Optional. Defaults to `demo`. |
-| `DIRECTRIDE_DISPATCH_CRON`, `CRON_SECRET` | Optional scheduled dispatch, described below. |
+| `JUSTRIDE_DISPATCH_CRON`, `CRON_SECRET` | Optional scheduled dispatch, described below. |
 
 Set both required variables for the **Production** environment. For branch previews, configure a separate preview database and key. All variables above are server-side. Generate an access key locally with `node -e "console.log(require('node:crypto').randomBytes(24).toString('hex'))"`. Redeploy after adding or changing variables.
 
-On the first API request, DirectRide applies migrations and seeds the fictional fleet under database locks. The database user needs schema creation and data modification privileges. New deployments sharing that database keep existing bookings and finance records. The local embedded database remains available for running the Windows download.
+On the first API request, JUST RIDE applies migrations and seeds the fictional fleet under database locks. The database user needs schema creation and data modification privileges. New deployments sharing that database keep existing bookings and finance records. The local embedded database remains available for running the Windows download.
 
 ### Check the customer link
 
@@ -25,11 +25,15 @@ On the first API request, DirectRide applies migrations and seeds the fictional 
 
 Open workspaces check for changes about every three seconds. Function instances use a common PostgreSQL revision and claim each dispatch tick under a database lock. While everyone is away, bookings stay in the database and the next active session processes due work. For a scheduled demonstration, keep one workspace open.
 
-For unattended dispatch, a Vercel plan supporting **one-minute cron** can enable the included schedule. Set `DIRECTRIDE_DISPATCH_CRON=1` and a separate random `CRON_SECRET` in Production, then redeploy. Vercel calls `/api/dispatch-tick` using its bearer secret. The default build creates no cron job. An external scheduler can call the same endpoint using that secret. Each call advances due work once.
+For unattended dispatch, a Vercel plan supporting **one-minute cron** can enable the included schedule. Set `JUSTRIDE_DISPATCH_CRON=1` and a separate random `CRON_SECRET` in Production, then redeploy. Vercel calls `/api/dispatch-tick` using its bearer secret. The default build creates no cron job. An external scheduler can call the same endpoint using that secret. Each call advances due work once.
 
 ### Reproduce the hosted checks
 
-Run `npm ci`, `npm run check` and `npm test`. To check the packaged function against PostgreSQL, set `DIRECTRIDE_TEST_DATABASE_URL` to a disposable, **empty** database, then run `npm run test:hosted`. The test checks simultaneous first requests, access control, private pins, competing driver acceptances, payment and a receipt after an instance restart. It leaves its fixtures in the test database. Add `-- --browser` to include the four-tab browser walkthrough with Python Playwright and Chromium installed.
+Run `npm ci`, `npm run check` and `npm test`. To check the packaged function against PostgreSQL, set `JUSTRIDE_TEST_DATABASE_URL` to a disposable, **empty** database, then run `npm run test:hosted`. The test checks simultaneous first requests, access control, private pins, competing driver acceptances, payment and a receipt after an instance restart. It leaves its fixtures in the test database. Add `-- --browser` to include the four-tab browser walkthrough with Python Playwright and Chromium installed.
+
+## Updating an existing demo
+
+Pull the new release into the existing installation and keep the same database connection or embedded data directory. On startup the brand migration changes the original demonstration name and colours, and keeps existing bookings, accounts, receipts and operator customisations. The hosted access key stays the same. For an existing Vercel project, check the linked Git repository points to `bjstudiosgit/JustRide` and redeploy `main`.
 
 ## Single-machine demonstration
 

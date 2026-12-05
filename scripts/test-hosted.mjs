@@ -5,8 +5,8 @@ import { once } from 'node:events';
 import { randomBytes } from 'node:crypto';
 import pg from 'pg';
 
-const database = process.env.DIRECTRIDE_TEST_DATABASE_URL;
-assert(database, 'Set DIRECTRIDE_TEST_DATABASE_URL to an empty test database.');
+const database = process.env.JUSTRIDE_TEST_DATABASE_URL;
+assert(database, 'Set JUSTRIDE_TEST_DATABASE_URL to an empty test database.');
 const preflight = new pg.Client({ connectionString: database });
 await preflight.connect();
 try {
@@ -147,7 +147,7 @@ try {
   if (process.argv.includes('--browser')) {
     const browser = spawn('python', ['scripts/test-browser.py'], {
       stdio: 'inherit',
-      env: { ...process.env, DIRECTRIDE_TEST_BASE_URL: fresh.base, DIRECTRIDE_TEST_DEMO_KEY: key },
+      env: { ...process.env, JUSTRIDE_TEST_BASE_URL: fresh.base, JUSTRIDE_TEST_DEMO_KEY: key },
     });
     assert.equal((await once(browser, 'exit'))[0], 0, 'Hosted browser walkthrough failed.');
   }

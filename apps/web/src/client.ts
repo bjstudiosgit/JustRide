@@ -1,3 +1,17 @@
+// Carry the current session and colour mode across the product rename.
+for (const [storage, keys] of [
+  [sessionStorage, ['token', 'key']],
+  [localStorage, ['theme']],
+] as const) {
+  for (const key of keys) {
+    const oldKey = 'directride.' + key;
+    const value = storage.getItem(oldKey);
+    if (value !== null) {
+      if (storage.getItem('justride.' + key) === null) storage.setItem('justride.' + key, value);
+      storage.removeItem(oldKey);
+    }
+  }
+}
 export type Item = Record<string, any>;
 export type Place = { id: string; name: string; coord: [number, number]; area: string };
 export const money = (p: number) =>
@@ -17,9 +31,9 @@ export const when = (s: string) =>
     minute: '2-digit',
   });
 export const headers = () => ({
-  Authorization: 'Bearer ' + (sessionStorage.getItem('directride.token') || ''),
+  Authorization: 'Bearer ' + (sessionStorage.getItem('justride.token') || ''),
   'Content-Type': 'application/json',
-  'X-Demo-Key': sessionStorage.getItem('directride.key') || '',
+  'X-Demo-Key': sessionStorage.getItem('justride.key') || '',
 });
 export async function api(path: string, data?: any) {
   const r = await fetch('/api/' + path, {
@@ -34,8 +48,8 @@ export async function api(path: string, data?: any) {
 export const action = (name: string, p: Item) => api('actions/' + name, p);
 export async function sign(op: string, p: Item) {
   const r = await api('auth/' + op, p);
-  if (r.token) sessionStorage.setItem('directride.token', r.token);
-  if (r.accessCookie) sessionStorage.removeItem('directride.key');
+  if (r.token) sessionStorage.setItem('justride.token', r.token);
+  if (r.accessCookie) sessionStorage.removeItem('justride.key');
   return r;
 }
 export async function download(path: string, name: string) {

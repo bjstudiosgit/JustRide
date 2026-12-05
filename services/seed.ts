@@ -21,7 +21,13 @@ export async function seed() {
         countdown: 45,
         timeout: 180,
       }),
-      JSON.stringify({ name: process.env.BRAND_NAME || 'DirectRide', colour: '#115949' }),
+      JSON.stringify({
+        name:
+          process.env.BRAND_NAME && process.env.BRAND_NAME !== 'DirectRide'
+            ? process.env.BRAND_NAME
+            : 'JUST RIDE',
+        colour: '#E30613',
+      }),
     ]);
     for (const f of regions.features)
       await d.query('INSERT INTO areas(id,name,bounds,pickups) VALUES($1,$2,$3,$4)', [
@@ -41,7 +47,7 @@ export async function seed() {
     for (const [id, name, role] of personas) {
       await d.query('INSERT INTO users(id,login,name,role,demo) VALUES($1,$2,$3,$4,true)', [
         id,
-        id + '@directride.invalid',
+        id + '@justride.invalid',
         name,
         role,
       ]);

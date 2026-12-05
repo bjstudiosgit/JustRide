@@ -54,14 +54,20 @@ export async function tx<T>(fn: (d: DB) => Promise<T>): Promise<T> {
     c.release();
   }
 }
-const migrations = ['001-platform.sql', '002-accounts.sql', '004-pricing.sql', '005-hosting.sql'];
+const migrations = [
+  '001-platform.sql',
+  '002-accounts.sql',
+  '004-pricing.sql',
+  '005-hosting.sql',
+  '006-just-ride-brand.sql',
+];
 async function applyMigrations(d: DB, exec: (s: string) => Promise<unknown>) {
+  // Preserve the migration history of an existing installation.
+  await d.query('ALTER TABLE IF EXISTS directride_migrations RENAME TO justride_migrations');
   await d.query(
-    'CREATE TABLE IF NOT EXISTS directride_migrations (name text PRIMARY KEY, applied timestamptz NOT NULL DEFAULT now())',
+    'CREATE TABLE IF NOT EXISTS justride_migrations (name text PRIMARY KEY, applied timestamptz NOT NULL DEFAULT now())',
   );
-  const done = new Set(
-    (await rows(d, 'SELECT name FROM directride_migrations')).map((m) => m.name),
-  );
+  const done = new Set((await rows(d, 'SELECT name FROM justride_migrations')).map((m) => m.name));
   const files = [...migrations];
   if (process.env.DB_POSTGIS === '1') {
     if (embedded) throw Error('PostGIS mode requires DATABASE_URL.');
@@ -80,7 +86,7 @@ async function applyMigrations(d: DB, exec: (s: string) => Promise<unknown>) {
       );
       await exec(sql);
     }
-    await d.query('INSERT INTO directride_migrations(name) VALUES($1)', [file]);
+    await d.query('INSERT INTO justride_migrations(name) VALUES($1)', [file]);
   }
 }
 export async function initialise() {

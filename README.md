@@ -1,10 +1,14 @@
-# DirectRide
+# JUST RIDE
 
-DirectRide is a working ride-hailing demo for Greater Manchester, starting in Tameside. A passenger sees the price before booking. A driver sees both stops and exactly what the job pays before deciding whether to accept.
+**Better fares. Fairer earnings.**
+
+Private Hire · Airport Transfers · Executive
+
+JUST RIDE is a working ride-hailing demo for Greater Manchester, starting in Tameside. A passenger sees the price before booking. A driver sees both stops and exactly what the job pays before deciding whether to accept.
 
 ## Host the customer demo on Vercel
 
-1. [Import DirectRide into Vercel](https://vercel.com/new/import?s=https%3A%2F%2Fgithub.com%2Fbjstudiosgit%2FDirectRide). Choose the `main` branch and the repository root. The repository supplies the build command and runtime.
+1. [Import JUST RIDE into Vercel](https://vercel.com/new/import?s=https%3A%2F%2Fgithub.com%2Fbjstudiosgit%2FJustRide). Choose the `main` branch and the repository root. The repository supplies the build command and runtime.
 2. Connect a dedicated, empty PostgreSQL database. Set its pooled connection string as `DATABASE_URL`. Set `DEMO_ACCESS_KEY` to a new private value of at least 20 characters.
 3. Click **Deploy**. If you added the database or key after the first build, **Redeploy**. Open `/api/health` on the resulting site, then share the homepage and the access key with the customer.
 
@@ -28,15 +32,15 @@ With the demo commission set to 10%, the driver sees **£5.85 in earnings** and 
 
 The dispatcher can follow the booking from request to completion. A successful demo payment creates a passenger receipt and records the fare split in the financial ledger.
 
-![Operations dashboard after completion of the Ashton-under-Lyne to Stalybridge demonstration booking](documentation/screenshots/operations.webp)
+![Operations finance dashboard showing the completed fare and driver earnings](documentation/screenshots/operations.webp)
 
 The demo accepts pickups across Tameside's nine towns and destinations in all ten Greater Manchester boroughs. It uses fictional drivers, simulated vehicle movements and demonstration payments.
 
-**Try it on Windows:** [Download the packaged demo](https://github.com/bjstudiosgit/DirectRide/releases/download/v0.1.0/DirectRide-Greater-Manchester.zip) and follow the steps below.
+**Try it on Windows:** [Download the packaged demo](https://github.com/bjstudiosgit/JustRide/releases/download/v0.2.0/JustRide-Greater-Manchester.zip) and follow the steps below.
 
 ## Start on Windows
 
-Install Node.js **24.12 or newer** and extract the packaged demo to a writable folder. Double-click **Start-DirectRide.cmd**. The launcher installs missing packages and starts the shared service. Open **http://127.0.0.1:4180**. Keep the terminal open while using the app.
+Install Node.js **24.12 or newer** and extract the packaged demo to a writable folder. Double-click **Start-JustRide.cmd**. The launcher installs missing packages and starts the shared service. Open **http://127.0.0.1:4180**. Keep the terminal open while using the app.
 
 ## Start from a terminal
 

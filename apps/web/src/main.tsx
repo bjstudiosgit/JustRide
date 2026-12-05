@@ -108,7 +108,7 @@ const info: Record<string, [string, string][]> = {
   ],
   About: [
     [
-      'DirectRide',
+      'JUST RIDE',
       'A driver-first ride-hailing project for Greater Manchester, starting in Tameside. This release is for private demonstration and testing.',
     ],
   ],
@@ -154,11 +154,13 @@ const slug = (v: string) => v.toLowerCase().replaceAll(' ', '-');
 function Brand({ name }: { name: string }) {
   return (
     <span className="brand">
-      <span className="brandmark">
-        <i />
-        <i />
-      </span>
-      {name}
+      {name === 'JUST RIDE' ? (
+        <span className="wordmark" aria-label="JUST RIDE">
+          JUST <b>RIDE</b>
+        </span>
+      ) : (
+        name
+      )}
     </span>
   );
 }
@@ -204,7 +206,7 @@ function Shared() {
   }, []);
   return (
     <main>
-      <Brand name="DirectRide" />
+      <Brand name="JUST RIDE" />
       <PageIntro eyebrow="Shared demonstration journey" heading={b.status || 'Journey sharing'} />
       {err ? (
         <p>{err}</p>
@@ -224,7 +226,7 @@ function App() {
     [toast, msg] = useState(''),
     [err, error] = useState(''),
     [live, network] = useState(false),
-    [dark, theme] = useState(localStorage.getItem('directride.theme') === 'dark'),
+    [dark, theme] = useState(localStorage.getItem('justride.theme') === 'dark'),
     [page, view] = useState('book'),
     [id, select] = useState(''),
     [seed, reset] = useState<Item | undefined>(),
@@ -234,16 +236,16 @@ function App() {
   const epoch = useRef(0),
     cycle = useRef(0),
     auth = useRef('');
-  const name = c?.brand?.name || 'DirectRide';
+  const name = c?.brand?.name || 'JUST RIDE';
   const notify = useCallback((m: string) => msg(m), []);
   const refresh = useCallback(async () => {
     const counter = ++cycle.current,
-      token = sessionStorage.getItem('directride.token');
+      token = sessionStorage.getItem('justride.token');
     const [data, cat] = await Promise.all([api('state'), api('catalog')]);
-    if (counter === cycle.current && token === sessionStorage.getItem('directride.token')) {
+    if (counter === cycle.current && token === sessionStorage.getItem('justride.token')) {
       state(data);
       catalog(cat);
-      document.documentElement.style.setProperty('--teal', cat.brand.colour);
+      document.documentElement.style.setProperty('--brand-red', cat.brand.colour);
     }
   }, []);
   const setPage = (p: string) => {
@@ -296,7 +298,7 @@ function App() {
             location.pathname + (params.size ? '?' + params : '') + location.hash,
           );
         }
-        if (!sessionStorage.getItem('directride.token')) await sign('demo', { persona: 'rider' });
+        if (!sessionStorage.getItem('justride.token')) await sign('demo', { persona: 'rider' });
         await refresh();
         if (n !== epoch.current) return;
         error('');
@@ -309,7 +311,7 @@ function App() {
   }, [version]);
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    localStorage.setItem('directride.theme', dark ? 'dark' : 'light');
+    localStorage.setItem('justride.theme', dark ? 'dark' : 'light');
   }, [dark]);
   useEffect(() => {
     if (!toast) return;
@@ -408,8 +410,8 @@ function App() {
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
-                    sessionStorage.removeItem('directride.token');
-                    sessionStorage.setItem('directride.key', keyInput);
+                    sessionStorage.removeItem('justride.token');
+                    sessionStorage.setItem('justride.key', keyInput);
                     session((v) => v + 1);
                   }}
                 >
@@ -565,7 +567,7 @@ function App() {
         </Modal>
       )}
       {modal === 'directory' && (
-        <Modal name="Explore DirectRide" close={() => show('')}>
+        <Modal name="Explore JUST RIDE" close={() => show('')}>
           <div className="choices">
             {Object.keys(info).map((k) => (
               <button key={k} onClick={() => navigate('/' + slug(k))}>
@@ -605,7 +607,7 @@ function App() {
               onClick={async () => {
                 try {
                   await api('auth/logout', {});
-                  sessionStorage.removeItem('directride.token');
+                  sessionStorage.removeItem('justride.token');
                   show('');
                   navigate('/');
                   session((v) => v + 1);
@@ -670,7 +672,7 @@ function App() {
             onClick={async () => {
               try {
                 await action('account-delete', { confirm: true });
-                sessionStorage.removeItem('directride.token');
+                sessionStorage.removeItem('justride.token');
                 show('');
                 session((v) => v + 1);
               } catch (e) {

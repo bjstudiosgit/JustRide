@@ -30,7 +30,7 @@ const cleanup = setInterval(pruneLocalConnections, 20000);
 cleanup.unref();
 const server = createServer(handle);
 server.listen(port, host, () =>
-  console.log('DirectRide demonstration ready at http://' + host + ':' + port),
+  console.log('JUST RIDE demonstration ready at http://' + host + ':' + port),
 );
 async function stop() {
   clearInterval(timer);

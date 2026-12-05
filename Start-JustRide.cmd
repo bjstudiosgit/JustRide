@@ -20,6 +20,6 @@ echo Install Node.js 24.12 or newer from https://nodejs.org/ and run this launch
 pause
 exit /b 1
 :failed
-echo DirectRide could not start. See the error above.
+echo JUST RIDE could not start. See the error above.
 pause
 exit /b 1

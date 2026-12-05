@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 
 const root = resolve('.vercel/output');
 const { routes } = JSON.parse(await readFile(root + '/config.json'));
-const fn = root + '/functions/__directride_api.func';
+const fn = root + '/functions/__justride_api.func';
 const { handler } = JSON.parse(await readFile(fn + '/.vc-config.json'));
 const api = (await import(pathToFileURL(fn + '/' + handler))).default;
 const staticDir = resolve(root, 'static');
@@ -46,7 +46,7 @@ async function serve(req, res) {
       return;
     }
     const dest = new URL(url.pathname.replace(match, route.dest), url);
-    if (dest.pathname === '/__directride_api') {
+    if (dest.pathname === '/__justride_api') {
       for (const [key, value] of url.searchParams)
         if (!dest.searchParams.has(key)) dest.searchParams.append(key, value);
       req.url = dest.pathname + dest.search;

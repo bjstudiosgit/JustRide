@@ -376,7 +376,7 @@ export async function handle(req: IncomingMessage, res: ServerResponse) {
       if (part === 'receipt') {
         res.setHeader(
           'Content-Disposition',
-          'attachment; filename="DirectRide-receipt-' + id + '.txt"',
+          'attachment; filename="JustRide-receipt-' + id + '.txt"',
         );
         send(res, receipt(b, (await settings()).brand.name), 200, 'text/plain');
       } else send(res, b);
@@ -406,7 +406,7 @@ export async function handle(req: IncomingMessage, res: ServerResponse) {
       }
       res.setHeader(
         'Content-Disposition',
-        'attachment; filename="DirectRide-' + (type === 'ledger' ? 'ledger' : 'bookings') + '.csv"',
+        'attachment; filename="JustRide-' + (type === 'ledger' ? 'ledger' : 'bookings') + '.csv"',
       );
       send(res, csv(data, keys), 200, 'text/csv');
       return;

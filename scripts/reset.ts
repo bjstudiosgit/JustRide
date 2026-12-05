@@ -12,4 +12,4 @@ if (exists) {
   await rename(dir, target);
   console.log('Previous demo preserved at ' + target);
 }
-console.log('Start DirectRide to create a fresh demonstration database.');
+console.log('Start JUST RIDE to create a fresh demonstration database.');

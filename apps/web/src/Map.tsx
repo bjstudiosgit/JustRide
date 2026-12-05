@@ -97,7 +97,7 @@ export function StreetMap({
     let marker: L.CircleMarker | undefined;
     const click = (e: L.LeafletMouseEvent) => {
       marker?.remove();
-      marker = L.circleMarker(e.latlng, { color: '#125c46', radius: 7, fillOpacity: 1 }).addTo(m);
+      marker = L.circleMarker(e.latlng, { color: '#E30613', radius: 7, fillOpacity: 1 }).addTo(m);
       pick([e.latlng.lat, e.latlng.lng]);
     };
     m.on('click', click);
@@ -117,7 +117,7 @@ export function StreetMap({
           if (disposed) return;
           l = L.geoJSON(data, {
             style: (f) => ({
-              color: f?.properties.id === 'tameside' ? '#146e58' : '#80948d',
+              color: f?.properties.id === 'tameside' ? '#aa101c' : '#696d74',
               weight: 1.5,
               dashArray: '5 5',
               fillOpacity: f?.properties.id === 'tameside' ? 0.08 : 0,
@@ -142,7 +142,7 @@ export function StreetMap({
     const path = trip?.route?.points as L.LatLngTuple[] | undefined;
     if (path?.length) {
       L.polyline(path, { color: '#fff', opacity: 0.95, weight: 9 }).addTo(g);
-      L.polyline(path, { color: '#12644f', weight: 5, opacity: 1 }).addTo(g);
+      L.polyline(path, { color: '#E30613', weight: 5, opacity: 1 }).addTo(g);
       L.marker(path[0], { icon: marker('A'), title: 'Pickup', zIndexOffset: 300 }).addTo(g);
       L.marker(path.at(-1)!, {
         icon: marker('B', true),
@@ -165,13 +165,13 @@ export function StreetMap({
       trip?.pickup_route?.points &&
       ['accepted', 'approaching', 'arrived', 'waiting'].includes(trip.status)
     )
-      L.polyline(trip.pickup_route.points, { color: '#447f9d', dashArray: '5 6', weight: 4 }).addTo(
+      L.polyline(trip.pickup_route.points, { color: '#465875', dashArray: '5 6', weight: 4 }).addTo(
         g,
       );
     if (points.length > 1)
       L.polyline(
         points.map((p) => [p.lat, p.lon] as L.LatLngTuple),
-        { color: '#d2753c', weight: 3, dashArray: '3 4' },
+        { color: '#632247', weight: 3, dashArray: '3 4' },
       ).addTo(g);
     for (const v of fleet) {
       if (v.location) {

@@ -1,13 +1,14 @@
 :root {
-  --bg: #f6f7f3;
+  --bg: #f3f3f4;
   --paper: #fff;
-  --ink: #172d27;
-  --muted: #526960;
-  --border: #d6dfd7;
-  --teal: #115949;
-  --soft: #edf4ec;
-  --accent: #d8ed86;
-  --shadow: 0 3px 12px #173b2b08;
+  --ink: #111111;
+  --muted: #54565b;
+  --border: #d1d1d3;
+  --brand-red: #E30613;
+  --soft: #f0f0f1;
+  --silver: #C0C0C0;
+  --accent-text: #aa0a15;
+  --shadow: 0 3px 12px #1111110b;
   color-scheme: light;
   font:
     15px/1.48 'DM Sans Variable',
@@ -18,12 +19,13 @@
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #17231e;
-  --paper: #202f29;
-  --ink: #f2f6ef;
-  --muted: #b7c8be;
-  --border: #41564b;
-  --soft: #2c4437;
+  --bg: #111111;
+  --paper: #202022;
+  --ink: #f7f7f8;
+  --muted: #c0c0c0;
+  --border: #46464b;
+  --soft: #2b2b30;
+  --accent-text: #ff838a;
   --shadow: none;
 }
 * {
@@ -58,11 +60,11 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid #438dba;
+  outline: 3px solid #df3844;
   outline-offset: 3px;
 }
 a {
-  color: var(--teal);
+  color: var(--accent-text);
 }
 a:hover,
 button:hover {
@@ -87,7 +89,8 @@ h3 {
 }
 h1 {
   font-size: clamp(39px, 4.1vw, 62px);
-  font-weight: 680;
+  font-weight: 790;
+  font-style: italic;
 }
 h2 {
   font-size: 24px;
@@ -113,9 +116,15 @@ hr {
   margin: 20px 0;
 }
 .top {
-  background: var(--paper);
-  border-bottom: 1px solid var(--border);
+  background: #111111;
+  color: #f8f8f8;
+  border-bottom: 1px solid #38383c;
 }
+.top .top-nav button { color: #c0c0c0; }
+.top .top-nav button.sel { color: white; }
+.top .brandlink { color: #ededee; }
+.top .theme, .top .avatar { color: #e3e3e6; background: #2a2a2d; }
+.top .theme { border: 1px solid #444448; }
 .top-in,
 main,
 footer {
@@ -135,38 +144,22 @@ footer {
 }
 .brand {
   display: inline-flex;
-  align-items: center;
-  gap: 11px;
-  font:
-    750 30px/1 'Bricolage Grotesque Variable',
-    sans-serif;
-  letter-spacing: -1.8px;
+  align-items: baseline;
+  vertical-align: middle;
+  font: 800 29px/1 'Bricolage Grotesque Variable', Arial, sans-serif;
 }
-.brandmark {
-  width: 32px;
-  height: 32px;
-  background: #173e31;
-  border-radius: 9px;
-  position: relative;
+.wordmark {
   display: inline-block;
-  overflow: hidden;
-  transform: rotate(-3deg);
+  white-space: nowrap;
+  letter-spacing: -.065em;
+  word-spacing: .035em;
+  transform: skewX(-13deg) scaleX(1.06);
+  transform-origin: left center;
+  padding-right: .16em;
 }
-.brandmark i {
-  position: absolute;
-  background: #d8ed86;
-  width: 6px;
-  height: 24px;
-  left: 10px;
-  top: 5px;
-  transform: skew(-23deg);
-  border-radius: 2px;
-}
-.brandmark i + i {
-  height: 14px;
-  left: 20px;
-  top: 5px;
-  background: #fff;
+.wordmark b {
+  color: var(--brand-red);
+  font: inherit;
 }
 .top-nav,
 .top-actions {
@@ -195,7 +188,7 @@ footer {
   left: 12px;
   right: 12px;
   height: 3px;
-  background: var(--teal);
+  background: var(--brand-red);
 }
 .top-actions {
   margin-left: auto;
@@ -214,9 +207,9 @@ footer {
   white-space: nowrap;
 }
 .demo {
-  background: #eff4d4;
-  border: 1px solid #dfe9ab;
-  color: #4c6228;
+  background: #2b282a;
+  border: 1px solid #5e4b4d;
+  color: #f3dfe0;
   padding: 4px 10px;
 }
 .demo i,
@@ -226,7 +219,7 @@ footer {
   height: 7px;
   border-radius: 100%;
   display: inline-block;
-  background: #6d8a39;
+  background: #f95360;
 }
 .account,
 .icon,
@@ -298,7 +291,7 @@ main {
 .short-line {
   height: 2px;
   width: 22px;
-  background: var(--teal);
+  background: var(--brand-red);
 }
 .pageintro p {
   font-size: 15px;
@@ -358,7 +351,7 @@ main {
   height: 34px;
   border-radius: 10px;
   background: var(--soft);
-  color: var(--teal);
+  color: var(--accent-text);
 }
 .iconbox.neutral {
   background: var(--bg);
@@ -380,7 +373,7 @@ main {
   top: 34px;
   bottom: 30px;
   width: 0;
-  border-left: 1px dashed #7c9a87;
+  border-left: 1px dashed #85868b;
   pointer-events: none;
 }
 .stop-input,
@@ -425,15 +418,15 @@ main {
   height: 11px;
   flex: none;
   border-radius: 100%;
-  border: 3px solid #20684f;
+  border: 3px solid #b30b18;
   background: #fff;
   z-index: 1;
 }
 .stop-dot.square {
   border-radius: 3px;
   border-width: 2px;
-  background: #204637;
-  border-color: #204637;
+  background: #27272a;
+  border-color: #27272a;
 }
 .timing {
   width: 100%;
@@ -460,13 +453,13 @@ main {
   align-items: center;
   text-align: left;
   background: var(--soft);
-  border: 1px solid #9fbdaa;
+  border: 1px solid #be7a80;
   padding: 11px 14px;
   border-radius: 12px;
 }
 .vehicle-glyph {
-  color: #285941;
-  background: #e3efd8;
+  color: #9f0c17;
+  background: #fbe5e6;
   border-radius: 10px;
   width: 47px;
   height: 40px;
@@ -486,7 +479,7 @@ main {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #205940;
+  background: #aa101a;
   color: white;
   width: 18px;
   height: 18px;
@@ -514,7 +507,7 @@ main {
   line-height: 1.25;
 }
 .primary {
-  background: var(--teal);
+  background: var(--brand-red);
   color: white;
 }
 .primary.full {
@@ -561,8 +554,9 @@ main {
 .map-base {
   position: absolute;
   inset: 0;
-  background: #e7ece3;
+  background: #e4e4e5;
 }
+.map-base .leaflet-tile-pane { filter: grayscale(.86) contrast(1.04); }
 .leaflet-container {
   font-family: 'DM Sans Variable', sans-serif;
 }
@@ -572,9 +566,9 @@ main {
   position: absolute;
   z-index: 500;
   background: #fff;
-  color: #30483b;
-  box-shadow: 0 2px 7px #16352218;
-  border: 1px solid #d6dfd3;
+  color: #27272a;
+  box-shadow: 0 2px 7px #1111111c;
+  border: 1px solid #cbcbd0;
 }
 .map-label {
   left: 15px;
@@ -583,7 +577,7 @@ main {
   font-size: 12px;
 }
 .map-label i {
-  background: #56835a;
+  background: #E30613;
 }
 .map-tools {
   display: grid;
@@ -599,7 +593,7 @@ main {
   place-items: center;
 }
 .map-tools button + button {
-  border-top: 1px solid #dfe6dd;
+  border-top: 1px solid #d8d8da;
 }
 .map-key {
   bottom: 22px;
@@ -613,7 +607,7 @@ main {
 .line {
   width: 14px;
   height: 3px;
-  background: #12644f;
+  background: #E30613;
   display: inline-block;
 }
 .map-key span {
@@ -625,13 +619,13 @@ main {
   place-items: center;
   border-radius: 9px;
   background: #fff;
-  color: #1e5547;
-  border: 1px solid #99b5a3;
-  box-shadow: 0 2px 5px #2245323d;
+  color: #28292d;
+  border: 1px solid #999ba0;
+  box-shadow: 0 2px 5px #2021263d;
 }
 .route-pin {
   color: white;
-  background: #1e5f4d;
+  background: #b50b17;
   border-radius: 50%;
   border: 2px solid white;
   font-size: 12px;
@@ -639,7 +633,7 @@ main {
 }
 .route-pin.end {
   border-radius: 6px;
-  background: #273e31;
+  background: #222226;
 }
 .route-summary {
   padding: 17px 18px;
@@ -706,10 +700,10 @@ dialog {
   color: var(--ink);
   background: var(--paper);
   padding: 0;
-  box-shadow: 0 20px 100px #132b2750;
+  box-shadow: 0 20px 100px #10101450;
 }
 dialog::backdrop {
-  background: #10251b66;
+  background: #10101477;
 }
 .dialog-body {
   padding: 22px;
@@ -753,7 +747,7 @@ textarea {
 .switchrow input {
   width: 17px;
   min-height: 17px;
-  accent-color: #1b6c51;
+  accent-color: #c30d19;
 }
 .searchbox {
   display: flex;
@@ -834,7 +828,7 @@ textarea {
   left: 50%;
   transform: translateX(-50%);
   z-index: 3000;
-  background: #243c32;
+  background: #27272b;
   color: white;
   border-radius: 10px;
   box-shadow: var(--shadow);
@@ -884,7 +878,7 @@ textarea {
   padding: 10px 0;
 }
 .tabs .sel {
-  border-bottom: 2px solid var(--teal);
+  border-bottom: 2px solid var(--brand-red);
   color: var(--ink);
   font-weight: 700;
 }
@@ -997,7 +991,7 @@ th {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #709980;
+  background: #898b91;
 }
 .timeline small {
   margin-left: auto;
@@ -1109,10 +1103,6 @@ th {
   }
   .brand {
     font-size: 25px;
-  }
-  .brandmark {
-    width: 29px;
-    height: 29px;
   }
   .top-nav {
     order: 3;
@@ -1236,7 +1226,7 @@ th {
   display: block;
   width: 100%;
   border-radius: 4px 4px 0 0;
-  background: #48916a;
+  background: #d71524;
 }
 .axis {
   display: flex;
@@ -1268,4 +1258,81 @@ th {
   background: #ffedc8;
   color: #634b1e;
   border-color: #bd9851;
+}
+
+/* The passenger banner follows the side graphics on the Just Ride estate. */
+.booking-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #111111;
+  color: #fff;
+  border-radius: 16px;
+  margin-bottom: 21px;
+}
+.hero-photo {
+  position: absolute;
+  inset: 0 0 0 44%;
+  z-index: -2;
+  background: #515155 url('./assets/just-ride-vehicle.webp') center 47% / cover no-repeat;
+}
+.hero-panel {
+  position: relative;
+  width: 52%;
+  padding: 25px clamp(20px, 2.4vw, 34px) 23px;
+  isolation: isolate;
+}
+.hero-panel::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -4px 0 -4px -16%;
+  transform: skewX(-15deg);
+  border-bottom-right-radius: 62px;
+  background: linear-gradient(108deg, #111111 66%, #232326);
+  border-right: 7px solid #E30613;
+  box-shadow: 4px 0 0 #111111, 6px 0 0 #C0C0C0;
+}
+.hero-panel .eyebrow { color: #c9c9cc; font-size: 10px; }
+.hero-panel h1 { font-size: clamp(40px, 4.3vw, 62px); line-height: 1; }
+.hero-panel p { color: #f2f2f3; margin: 8px 0 16px; font-weight: 600; }
+.service-line { color: #C0C0C0; font-size: 11px; letter-spacing: .065em; font-weight: 650; }
+@media (max-width: 700px) {
+  .booking-hero { border-radius: 12px; margin-bottom: 14px; }
+  .hero-photo { bottom: auto; height: clamp(100px, 32vw, 164px); left: 0; background-position: center 47%; }
+  .hero-panel { width: 100%; margin-top: clamp(100px, 32vw, 164px); padding: 15px 17px 16px; }
+  .hero-panel::before { inset: -2px -8px 0; transform: none; border: 0; border-top: 3px solid #E30613; border-radius: 30% 0 0 0 / 12px 0 0 0; box-shadow: none; }
+  .hero-panel h1 { font-size: 35px; }
+  .hero-panel p { margin: 5px 0 8px; }
+  .service-line { font-size: 10px; }
+}
+.pageintro {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 20px clamp(16px, 2.35vw, 32px);
+  background: #111111;
+  border-radius: 14px;
+  color: white;
+}
+.pageintro .eyebrow,
+.pageintro p { color: #c0c0c0; }
+.pageintro::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+  width: 34%;
+  height: 132%;
+  right: -11%;
+  bottom: -63%;
+  transform: rotate(-23deg);
+  border: solid #E30613;
+  border-width: 6px 0 0;
+  border-radius: 50%;
+  box-shadow: 0 -4px 0 #111111, 0 -5px 0 #C0C0C0;
+}
+@media (max-width: 700px) {
+  .pageintro { padding: 16px; }
+  .pageintro::after { width: 24%; right: -14%; }
 }

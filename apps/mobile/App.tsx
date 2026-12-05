@@ -19,7 +19,7 @@ import { WebView } from 'react-native-webview';
 import { labels, operational, workflow, money } from '../../packages/domain';
 type Item = Record<string, any>;
 const driver = process.env.EXPO_PUBLIC_APP_ROLE === 'driver',
-  slot = driver ? 'directride.driver' : 'directride.passenger';
+  slot = driver ? 'justride.driver' : 'justride.passenger';
 const defaultBase =
   process.env.EXPO_PUBLIC_API_URL ||
   (Platform.OS === 'android' ? 'http://10.0.2.2:4180' : 'http://127.0.0.1:4180');
@@ -70,7 +70,7 @@ function Field({
     <TextInput
       accessibilityLabel={placeholder}
       placeholder={placeholder}
-      placeholderTextColor="#5a7268"
+      placeholderTextColor="#626268"
       value={value}
       onChangeText={set}
       autoCapitalize="none"
@@ -107,7 +107,17 @@ export default function App() {
   const previous = useRef(''),
     epochs = useRef(0);
   useEffect(() => {
-    Store.getItemAsync(slot).then((raw) => {
+    (async () => {
+      const stored = await Store.getItemAsync(slot);
+      if (stored !== null) return stored;
+      const previousSlot = driver ? 'directride.driver' : 'directride.passenger';
+      const previousSession = await Store.getItemAsync(previousSlot);
+      if (previousSession !== null) {
+        await Store.setItemAsync(slot, previousSession);
+        await Store.deleteItemAsync(previousSlot);
+      }
+      return previousSession;
+    })().then((raw) => {
       if (raw) {
         const v = JSON.parse(raw);
         server(v.host);
@@ -146,7 +156,7 @@ export default function App() {
     if (foreground && alerts && previous.current && signal !== previous.current && signal)
       await Notifications.scheduleNotificationAsync({
         content: {
-          title: 'DirectRide demonstration',
+          title: 'JUST RIDE demonstration',
           body: driver
             ? 'Your booking offers have changed.'
             : labels[v.notifications[0]?.kind] || 'Your journey has updated.',
@@ -311,9 +321,16 @@ export default function App() {
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.wrap}>
-        <Text style={styles.kicker}>GREATER MANCHESTER · DEMO</Text>
-        <Text style={styles.h1}>DirectRide {driver ? 'Driver' : 'Passenger'}</Text>
-        <Text style={styles.sub}>Tameside launch</Text>
+        <View style={styles.brandPanel}>
+          <View pointerEvents="none" style={styles.liveryCurve} />
+          <Text style={styles.kicker}>TAMESIDE · GREATER MANCHESTER</Text>
+          <Text accessibilityRole="header" style={styles.h1}>
+            JUST <Text style={styles.redWord}>RIDE</Text>
+          </Text>
+          <Text style={styles.strapline}>Better fares. Fairer earnings.</Text>
+          <Text style={styles.serviceLine}>Private Hire · Airport Transfers · Executive</Text>
+        </View>
+        <Text style={styles.sub}>{driver ? 'Driver workspace' : 'Passenger booking'} · Demo</Text>
         {err ? (
           <Text accessibilityRole="alert" style={styles.error}>
             {err}
@@ -323,7 +340,7 @@ export default function App() {
           <View style={styles.card}>
             <Text style={styles.h2}>Connect to your private demo</Text>
             <Field value={host} set={server} placeholder="API address" />
-            <Field value={key} set={access} placeholder="Local demo access key" secure />
+            <Field value={key} set={access} placeholder="Demo access key" secure />
             {['demo', 'login', 'register'].map((v) => (
               <Button
                 key={v}
@@ -661,37 +678,65 @@ export default function App() {
   );
 }
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#f4f6f1' },
+  safe: { flex: 1, backgroundColor: '#f2f2f3' },
   wrap: {
     paddingHorizontal: 18,
     paddingTop: Platform.OS === 'android' ? 38 : 18,
     paddingBottom: 50,
     gap: 10,
   },
-  kicker: { fontSize: 11, letterSpacing: 2, color: '#43675a', fontWeight: '700' },
-  h1: { fontSize: 35, lineHeight: 39, fontWeight: '800', color: '#183c2f' },
-  h2: { fontSize: 22, fontWeight: '700', color: '#183c2f' },
-  sub: { color: '#4a6759' },
-  strong: { fontSize: 17, fontWeight: '700', color: '#254637' },
+  kicker: { fontSize: 11, letterSpacing: 2, color: '#C0C0C0', fontWeight: '700' },
+  brandPanel: {
+    backgroundColor: '#111111',
+    padding: 19,
+    borderRadius: 13,
+    overflow: 'hidden',
+    gap: 5,
+  },
+  liveryCurve: {
+    position: 'absolute',
+    width: 210,
+    height: 200,
+    right: -140,
+    bottom: -110,
+    borderWidth: 10,
+    borderColor: '#E30613',
+    borderRadius: 100,
+    transform: [{ scaleX: 1.8 }, { rotate: '-18deg' }],
+  },
+  h1: {
+    fontSize: 38,
+    lineHeight: 43,
+    fontWeight: '900',
+    fontStyle: 'italic',
+    letterSpacing: -1.8,
+    color: '#f4f4f5',
+  },
+  redWord: { color: '#E30613' },
+  strapline: { color: 'white', fontSize: 15, fontWeight: '600' },
+  serviceLine: { color: '#C0C0C0', fontSize: 12 },
+  h2: { fontSize: 22, fontWeight: '700', color: '#111111' },
+  sub: { color: '#505055' },
+  strong: { fontSize: 17, fontWeight: '700', color: '#27272a' },
   card: {
     backgroundColor: 'white',
     padding: 16,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#d9e3d8',
+    borderColor: '#cfcfd2',
     gap: 10,
   },
-  input: { color: '#17372b', borderWidth: 1, borderColor: '#abc0b2', padding: 11, borderRadius: 8 },
+  input: { color: '#18181c', borderWidth: 1, borderColor: '#aaaab0', padding: 11, borderRadius: 8 },
   btn: {
-    backgroundColor: '#155f48',
+    backgroundColor: '#E30613',
     padding: 12,
     borderRadius: 8,
     marginRight: 3,
     justifyContent: 'center',
   },
   btnText: { color: '#fff', fontWeight: '700' },
-  secondary: { backgroundColor: '#edf3ed' },
-  secondaryText: { color: '#1e4635' },
+  secondary: { backgroundColor: '#eeeef0' },
+  secondaryText: { color: '#242427' },
   map: { height: 235, overflow: 'hidden', borderRadius: 10 },
   error: { color: '#772718', backgroundColor: '#ffeadc', padding: 9, borderRadius: 6 },
 });

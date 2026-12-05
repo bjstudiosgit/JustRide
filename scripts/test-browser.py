@@ -20,8 +20,8 @@ def walkthrough(base):
             page = context.new_page()
             page.on('pageerror', lambda error: errors.append(str(error)))
             page.goto(base + route)
-            if not pages and os.getenv('DIRECTRIDE_TEST_DEMO_KEY'):
-                page.get_by_label('Demo access key').fill(os.environ['DIRECTRIDE_TEST_DEMO_KEY'])
+            if not pages and os.getenv('JUSTRIDE_TEST_DEMO_KEY'):
+                page.get_by_label('Demo access key').fill(os.environ['JUSTRIDE_TEST_DEMO_KEY'])
                 page.get_by_role('button', name='Open demo').click()
                 page.get_by_role('button', name='Request ride', exact=True).wait_for()
             pages.append(page)
@@ -78,7 +78,7 @@ def smoke():
             proc.wait(timeout=20)
 
 if __name__ == '__main__':
-    if os.getenv('DIRECTRIDE_TEST_BASE_URL'):
-        walkthrough(os.environ['DIRECTRIDE_TEST_BASE_URL'])
+    if os.getenv('JUSTRIDE_TEST_BASE_URL'):
+        walkthrough(os.environ['JUSTRIDE_TEST_BASE_URL'])
     else:
         smoke()

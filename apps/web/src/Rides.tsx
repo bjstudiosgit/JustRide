@@ -158,9 +158,27 @@ export function Booking({
   }
   return (
     <>
-      <PageIntro eyebrow="Greater Manchester" heading={manual ? 'Create a booking' : 'Book a ride'}>
-        Starting in Tameside. Choose your stops and see your fare upfront.
-      </PageIntro>
+      {manual ? (
+        <PageIntro eyebrow="Tameside · Greater Manchester" heading="Create a booking">
+          Choose the passenger’s stops and check their fare.
+        </PageIntro>
+      ) : (
+        <header className="booking-hero">
+          <div
+            className="hero-photo"
+            role="img"
+            aria-label="Silver JUST RIDE estate car with red and black livery"
+          />
+          <div className="hero-panel">
+            <div className="eyebrow">
+              <span className="short-line" /> Tameside · Greater Manchester
+            </div>
+            <h1>Book a ride</h1>
+            <p>Better fares. Fairer earnings.</p>
+            <div className="service-line">Private Hire · Airport Transfers · Executive</div>
+          </div>
+        </header>
+      )}
       {!manual && s.bookings.filter(current).length > 0 && (
         <div className="active-strip">
           <span>
@@ -764,8 +782,8 @@ export function Journey({
             <button
               className="secondary full"
               onClick={() =>
-                download('bookings/' + id + '/receipt', 'DirectRide-receipt.txt').catch((e) =>
-                  error(e.message),
+                download('bookings/' + id + '/receipt', 'JustRide-receipt-' + id + '.txt').catch(
+                  (e) => error(e.message),
                 )
               }
             >

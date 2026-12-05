@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { once } from 'node:events';
 import { setTimeout as delay } from 'node:timers/promises';
 test('shared database, real dispatch, money and recovery', { timeout: 200000 }, async (t) => {
-  const dir = await mkdtemp(join(tmpdir(), 'directride-test-'));
+  const dir = await mkdtemp(join(tmpdir(), 'justride-test-'));
   const port = 42000 + Math.floor(Math.random() * 8000),
     url = 'http://127.0.0.1:' + port + '/api/';
   let server: ChildProcess | undefined;

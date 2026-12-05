@@ -1,16 +1,16 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
-export const hosted = process.env.DIRECTRIDE_HOSTED === '1';
+export const hosted = process.env.JUSTRIDE_HOSTED === '1';
 export function sameSecret(a: string, b: string) {
   const left = Buffer.from(a),
     right = Buffer.from(b);
   return left.length === right.length && timingSafeEqual(left, right);
 }
-const cookieName = '__Host-directride-demo';
-function signExpiry(expiry: string, key: string) {
+const cookieName = '__Host-justride-demo';
+function signExpiry(expiry: string, key: string, scope = 'justride-demo-access:') {
   return createHmac('sha256', key)
-    .update('directride-demo-access:' + expiry)
+    .update(scope + expiry)
     .digest('base64url');
 }
 export function hasDemoAccess(req: IncomingMessage, res: ServerResponse, local: boolean) {
@@ -34,17 +34,20 @@ export function hasDemoAccess(req: IncomingMessage, res: ServerResponse, local: 
     return true;
   }
   if (!hosted) return false;
-  const value = (req.headers.cookie || '')
-    .split(';')
-    .map((s) => s.trim())
-    .find((s) => s.startsWith(cookieName + '='))
-    ?.slice(cookieName.length + 1);
-  if (!value) return false;
-  const [expiry, signature] = value.split('.');
-  return (
-    /^\d{10,12}$/.test(expiry) &&
-    Number(expiry) > Date.now() / 1000 &&
-    typeof signature === 'string' &&
-    sameSecret(signature, signExpiry(expiry, key))
-  );
+  const cookies = (req.headers.cookie || '').split(';').map((c) => c.trim());
+  // A demo already open during the rename can use its original cookie until expiry.
+  return [
+    [cookieName, 'justride-demo-access:'],
+    ['__Host-directride-demo', 'directride-demo-access:'],
+  ].some(([name, scope]) => {
+    const value = cookies.find((c) => c.startsWith(name + '='))?.slice(name.length + 1);
+    if (!value) return false;
+    const [expiry, signature] = value.split('.');
+    return (
+      /^\d{10,12}$/.test(expiry) &&
+      Number(expiry) > Date.now() / 1000 &&
+      typeof signature === 'string' &&
+      sameSecret(signature, signExpiry(expiry, key, scope))
+    );
+  });
 }

@@ -16,7 +16,7 @@ test(
   'operating boundaries, dispatch exceptions, configuration and privacy',
   { timeout: 120000 },
   async (t) => {
-    const dir = await mkdtemp(join(tmpdir(), 'directride-ops-'));
+    const dir = await mkdtemp(join(tmpdir(), 'justride-ops-'));
     process.env.DATA_DIR = dir;
     delete process.env.DATABASE_URL;
     const { db, one, tx, rows, initialise, closeDB } = await import('../services/db.ts');

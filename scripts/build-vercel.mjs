@@ -3,7 +3,7 @@ import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const output = '.vercel/output';
-const fn = join(output, 'functions/__directride_api.func');
+const fn = join(output, 'functions/__justride_api.func');
 const staticDir = join(output, 'static');
 await rm(output, { recursive: true, force: true });
 await mkdir(fn, { recursive: true });
@@ -16,7 +16,7 @@ await build({
   platform: 'node',
   target: 'node24',
   bundle: true,
-  define: { 'process.env.DIRECTRIDE_HOSTED': '"1"' },
+  define: { 'process.env.JUSTRIDE_HOSTED': '"1"' },
   external: ['@electric-sql/pglite', 'pg-native', 'cloudflare:sockets'],
   banner: {
     js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);",
@@ -52,16 +52,16 @@ const config = {
       },
       continue: true,
     },
-    { src: '^/api/(.+)$', dest: '/__directride_api?__dr_path=$1' },
+    { src: '^/api/(.+)$', dest: '/__justride_api?__jr_path=$1' },
     { src: '^/api/?$', status: 404 },
     { src: '^/(?:[a-zA-Z0-9-]+/?)?$', dest: '/index.html' },
     { handle: 'filesystem' },
     { src: '/.*', status: 404 },
   ],
 };
-if (process.env.DIRECTRIDE_DISPATCH_CRON === '1') {
+if ((process.env.JUSTRIDE_DISPATCH_CRON ?? process.env.DIRECTRIDE_DISPATCH_CRON) === '1') {
   if (!process.env.CRON_SECRET) throw Error('Set CRON_SECRET before enabling scheduled dispatch.');
   config.crons = [{ path: '/api/dispatch-tick', schedule: '* * * * *' }];
 }
 await json(join(output, 'config.json'), config);
-console.log('Packaged the DirectRide website, regional maps and PostgreSQL API in .vercel/output.');
+console.log('Packaged the JUST RIDE website, regional maps and PostgreSQL API in .vercel/output.');

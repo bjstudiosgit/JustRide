@@ -17,8 +17,8 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     return unavailable(res, 'This deployment supports APP_MODE=demo only.');
   }
   const url = new URL(req.url || '/', 'http://localhost');
-  if (url.pathname === '/__directride_api') {
-    const route = url.searchParams.get('__dr_path') || '';
+  if (url.pathname === '/__justride_api') {
+    const route = url.searchParams.get('__jr_path') || '';
     if (!/^[a-zA-Z0-9-]+(?:\/[a-zA-Z0-9-]+)*$/.test(route)) {
       res.writeHead(404).end();
       return;
@@ -29,7 +29,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     res.writeHead(404).end();
     return;
   }
-  url.searchParams.delete('__dr_path');
+  url.searchParams.delete('__jr_path');
   req.url = url.pathname + url.search;
   try {
     startup ??= (async () => {
@@ -44,12 +44,12 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     await app.handle(req, res);
   } catch (err) {
     console.error(
-      'DirectRide startup failed',
+      'JUST RIDE startup failed',
       (err as NodeJS.ErrnoException).code || 'initialisation',
     );
     unavailable(
       res,
-      'DirectRide could not start. Check the database connection and migration permissions.',
+      'JUST RIDE could not start. Check the database connection and migration permissions.',
     );
   }
 }
