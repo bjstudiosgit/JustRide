@@ -1,4 +1,4 @@
-import { PGlite } from '@electric-sql/pglite';
+import { hosted } from './hosting.ts';
 import pg from 'pg';
 import { mkdir, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -6,9 +6,20 @@ import { randomBytes, randomUUID, createHash, scryptSync, timingSafeEqual } from
 export type Row = Record<string, any>;
 export type DB = { query: (sql: string, args?: any[]) => Promise<{ rows: Row[] }> };
 const directory = resolve(process.env.DATA_DIR || 'var/demo');
+if (hosted && !process.env.DATABASE_URL) throw Error('Hosted mode requires DATABASE_URL.');
 if (!process.env.DATABASE_URL) await mkdir(directory, { recursive: true });
-const embedded = process.env.DATABASE_URL ? null : new PGlite(directory);
-const pool = embedded ? null : new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 8 });
+const embedded = process.env.DATABASE_URL
+  ? null
+  : new (await import('@electric-sql/pglite')).PGlite(directory);
+const pool = embedded
+  ? null
+  : new pg.Pool({
+      connectionString: process.env.DATABASE_URL,
+      max: hosted ? 3 : 8,
+      connectionTimeoutMillis: 10000,
+      idleTimeoutMillis: 10000,
+      allowExitOnIdle: true,
+    });
 export const db: DB = (embedded || pool)!;
 export const rows = async (d: DB, s: string, a: any[] = []) => (await d.query(s, a)).rows;
 export const one = async (d: DB, s: string, a: any[] = []) => (await rows(d, s, a))[0];
@@ -43,35 +54,51 @@ export async function tx<T>(fn: (d: DB) => Promise<T>): Promise<T> {
     c.release();
   }
 }
-export async function initialise() {
-  if (!(await one(db, "SELECT to_regclass('public.settings') AS found")).found) {
-    const sql = await readFile(
-      new URL('../database/migrations/001-platform.sql', import.meta.url),
-      'utf8',
-    );
-    if (embedded) await embedded.exec('BEGIN;' + sql + 'COMMIT;');
-    else await pool!.query('BEGIN;' + sql + 'COMMIT;');
-  }
-  const second = await readFile(
-    new URL('../database/migrations/002-accounts.sql', import.meta.url),
-    'utf8',
+const migrations = ['001-platform.sql', '002-accounts.sql', '004-pricing.sql', '005-hosting.sql'];
+async function applyMigrations(d: DB, exec: (s: string) => Promise<unknown>) {
+  await d.query(
+    'CREATE TABLE IF NOT EXISTS directride_migrations (name text PRIMARY KEY, applied timestamptz NOT NULL DEFAULT now())',
   );
-  if (embedded) await embedded.exec(second);
-  else await pool!.query(second);
-  const pricing = await readFile(
-    new URL('../database/migrations/004-pricing.sql', import.meta.url),
-    'utf8',
+  const done = new Set(
+    (await rows(d, 'SELECT name FROM directride_migrations')).map((m) => m.name),
   );
-  if (embedded) await embedded.exec(pricing);
-  else await pool!.query(pricing);
+  const files = [...migrations];
   if (process.env.DB_POSTGIS === '1') {
     if (embedded) throw Error('PostGIS mode requires DATABASE_URL.');
-    await pool!.query(
-      await readFile(
-        new URL('../database/migrations/003-postgis.optional.sql', import.meta.url),
+    files.push('003-postgis.optional.sql');
+  }
+  for (const file of files) {
+    if (done.has(file)) continue;
+    // Older local installations already have the original schema.
+    if (
+      file !== '001-platform.sql' ||
+      !(await one(d, "SELECT to_regclass('public.settings') AS found")).found
+    ) {
+      const sql = await readFile(
+        new URL('../database/migrations/' + file, import.meta.url),
         'utf8',
-      ),
-    );
+      );
+      await exec(sql);
+    }
+    await d.query('INSERT INTO directride_migrations(name) VALUES($1)', [file]);
+  }
+}
+export async function initialise() {
+  if (embedded) {
+    await embedded.transaction((t) => applyMigrations(t, (sql) => t.exec(sql)));
+    return;
+  }
+  const c = await pool!.connect();
+  try {
+    await c.query('BEGIN');
+    await c.query('SELECT pg_advisory_xact_lock(49184, 1)');
+    await applyMigrations(c, (sql) => c.query(sql));
+    await c.query('COMMIT');
+  } catch (e) {
+    await c.query('ROLLBACK');
+    throw e;
+  } finally {
+    c.release();
   }
 }
 export async function closeDB() {

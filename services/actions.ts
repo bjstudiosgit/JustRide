@@ -62,7 +62,7 @@ export async function act(d: DB, u: Row, action: string, p: Row): Promise<any> {
     ]);
     ensure(count.n < 1000, 422, 'The account has reached its saved pin limit.');
     const place = { id: 'pin-' + uid(), name: str(p.name, 1, 100), owner, area, coord };
-    await d.query('INSERT INTO private_places VALUES($1,$2,$3,$4,$5)', [
+    await d.query('INSERT INTO private_places(id,owner,name,area,coord) VALUES($1,$2,$3,$4,$5)', [
       place.id,
       owner,
       place.name,

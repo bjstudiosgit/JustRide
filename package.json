@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "engines": {
-    "node": ">=24.12.0"
+    "node": "24.x"
   },
   "scripts": {
     "start": "node --env-file-if-exists=.env services/server.ts",
@@ -13,7 +13,9 @@
     "check": "tsc -p tsconfig.json --noEmit",
     "test": "node --test --test-concurrency=1 tests/*.test.ts",
     "reset": "node --env-file-if-exists=.env scripts/reset.ts",
-    "staff": "node --env-file-if-exists=.env scripts/staff.ts"
+    "staff": "node --env-file-if-exists=.env scripts/staff.ts",
+    "build:vercel": "npm run build && node scripts/build-vercel.mjs",
+    "test:hosted": "npm run build:vercel && node scripts/test-hosted.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.3.10",
@@ -31,6 +33,7 @@
     "@types/pg": "^8.15.5",
     "@types/react": "^19.1.10",
     "@types/react-dom": "^19.1.7",
+    "esbuild": "0.28.2",
     "typescript": "~5.9.3",
     "vite": "^7.2.2"
   }

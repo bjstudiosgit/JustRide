@@ -6,3 +6,6 @@ var/
 .expo/
 bundle-customer/
 bundle-driver/
+.vercel/
+.env.*
+!.env.example

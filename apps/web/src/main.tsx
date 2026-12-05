@@ -233,8 +233,7 @@ function App() {
     [busy, working] = useState(false);
   const epoch = useRef(0),
     cycle = useRef(0),
-    auth = useRef(''),
-    init = useRef(true);
+    auth = useRef('');
   const name = c?.brand?.name || 'DirectRide';
   const notify = useCallback((m: string) => msg(m), []);
   const refresh = useCallback(async () => {
@@ -287,17 +286,21 @@ function App() {
     (async () => {
       try {
         const params = new URLSearchParams(location.search),
-          persona = init.current ? params.get('as') : null;
-        init.current = false;
+          persona = params.get('as');
         if (persona) {
           await sign('demo', { persona });
-          history.replaceState({}, '', location.pathname);
+          params.delete('as');
+          history.replaceState(
+            {},
+            '',
+            location.pathname + (params.size ? '?' + params : '') + location.hash,
+          );
         }
         if (!sessionStorage.getItem('directride.token')) await sign('demo', { persona: 'rider' });
         await refresh();
         if (n !== epoch.current) return;
         error('');
-        listen(ctrl.signal, () => refresh().catch((e) => error(e.message)), network);
+        void listen(ctrl.signal, refresh, network);
       } catch (e) {
         if (n === epoch.current) error((e as Error).message);
       }
@@ -411,10 +414,10 @@ function App() {
                   }}
                 >
                   <label>
-                    LAN demo access key
+                    Demo access key
                     <input type="password" value={keyInput} onChange={(e) => key(e.target.value)} />
                   </label>
-                  <button className="primary">Reconnect</button>
+                  <button className="primary">Open demo</button>
                 </form>
               </>
             )}

@@ -10,6 +10,8 @@ export const personas = [
 ];
 export async function seed() {
   await tx(async (d) => {
+    // With an empty database there is no dispatch row to lock on first seed.
+    if (process.env.DATABASE_URL) await d.query('SELECT pg_advisory_xact_lock(49184, 2)');
     if (await one(d, "SELECT key FROM settings WHERE key='dispatch'")) return;
     await d.query("INSERT INTO settings VALUES ('dispatch',$1),('brand',$2)", [
       JSON.stringify({

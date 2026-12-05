@@ -35,6 +35,7 @@ export const action = (name: string, p: Item) => api('actions/' + name, p);
 export async function sign(op: string, p: Item) {
   const r = await api('auth/' + op, p);
   if (r.token) sessionStorage.setItem('directride.token', r.token);
+  if (r.accessCookie) sessionStorage.removeItem('directride.key');
   return r;
 }
 export async function download(path: string, name: string) {
@@ -49,13 +50,26 @@ export async function download(path: string, name: string) {
 }
 export async function listen(
   signal: AbortSignal,
-  refresh: () => void,
+  refresh: () => Promise<void>,
   status: (s: boolean) => void,
 ) {
+  let revision: string | undefined;
   while (!signal.aborted)
     try {
       const r = await fetch('/api/events', { headers: headers(), signal });
       if (!r.ok || !r.body) throw Error('Offline');
+      if (r.headers.get('content-type')?.includes('application/json')) {
+        const change = await r.json();
+        if (change.transport !== 'poll' || typeof change.revision !== 'string')
+          throw Error('Invalid dispatch response.');
+        if (change.revision !== revision) {
+          await refresh();
+          revision = change.revision;
+        }
+        status(true);
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+        continue;
+      }
       status(true);
       const reader = r.body.getReader();
       let pending = '';
@@ -68,12 +82,13 @@ export async function listen(
         while ((cut = pending.indexOf('\n\n')) >= 0) {
           const event = pending.slice(0, cut);
           pending = pending.slice(cut + 2);
-          if (event.startsWith('data:')) refresh();
+          if (event.startsWith('data:')) await refresh();
         }
       }
       if (!signal.aborted) throw Error('Disconnected');
     } catch {
       if (!signal.aborted) {
+        revision = undefined;
         status(false);
         await new Promise((resolve) => setTimeout(resolve, 1500));
       }

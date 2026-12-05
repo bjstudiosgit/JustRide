@@ -2,6 +2,14 @@
 
 DirectRide is a working ride-hailing demo for Greater Manchester, starting in Tameside. A passenger sees the price before booking. A driver sees both stops and exactly what the job pays before deciding whether to accept.
 
+## Host the customer demo on Vercel
+
+1. [Import DirectRide into Vercel](https://vercel.com/new/import?s=https%3A%2F%2Fgithub.com%2Fbjstudiosgit%2FDirectRide). Choose the `main` branch and the repository root. The repository supplies the build command and runtime.
+2. Connect a dedicated, empty PostgreSQL database. Set its pooled connection string as `DATABASE_URL`. Set `DEMO_ACCESS_KEY` to a new private value of at least 20 characters.
+3. Click **Deploy**. If you added the database or key after the first build, **Redeploy**. Open `/api/health` on the resulting site, then share the homepage and the access key with the customer.
+
+The passenger, driver and operations screens use the same hosted database. Open **Demo workspaces** to show the same ride from each side. The customer can use the browser on a phone or laptop. [Hosting details and troubleshooting](documentation/DEPLOYMENT.md)
+
 ## Customer walkthrough
 
 ### 1. The passenger gets an upfront fare
